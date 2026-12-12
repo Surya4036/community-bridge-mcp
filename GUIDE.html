@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive guide to Community Bridge, a local MCP server for nonprofit emergency assistance. Understand the funding workflow, run the demo, connect a client, and inspect the database.">
+  <title>Community Bridge — Project &amp; usage guide</title>
+  <style>
+    :root {
+      --paper: #f7f6f0; --white: #fffefa; --ink: #202b27; --muted: #53635b;
+      --green: #264b39; --green-soft: #e6eddf; --line: #d5d9ce;
+      --rust: #924128; --sand: #eee7d9; --mono: Consolas, "SFMono-Regular", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 "Segoe UI", system-ui, sans-serif; }
+    a { color: var(--green); text-underline-offset: 4px; }
+    a:hover { text-decoration-thickness: 2px; }
+    button, select { font: inherit; }
+    button, a, summary, select { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 5px; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1160px, calc(100% - 64px)); margin: auto; }
+    .topbar { position: sticky; top: 0; z-index: 5; background: #f7f6f0f5; border-bottom: 1px solid var(--line); }
+    .topbar .wrap { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: -.5px; }
+    .brand-mark { width: 30px; height: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+    .brand-mark i { background: var(--green); border-radius: 2px; }
+    .brand-mark i:nth-child(2) { border-radius: 12px 2px 2px; background: #819d6c; }
+    nav { display: flex; align-items: center; gap: 25px; font-size: 13px; font-weight: 600; }
+    nav a { text-decoration: none; }
+    .eyebrow { font: 12px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); margin: 0 0 20px; }
+    .hero { padding: 68px 0 48px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 54px; align-items: center; }
+    h1 { font-size: clamp(40px, 4.6vw, 65px); line-height: 1.08; letter-spacing: -2.8px; font-weight: 650; margin: 0 0 25px; }
+    h1 em { font-family: Georgia, serif; font-weight: 400; color: var(--green); }
+    .intro { font-size: 18px; line-height: 1.65; color: var(--muted); max-width: 530px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border: 1px solid var(--green); border-radius: 5px; color: var(--green); background: transparent; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .button.primary { color: white; background: var(--green); }
+    .button:hover { box-shadow: 0 0 0 2px #264b3914; }
+    .hero-note { margin-top: 23px; font-size: 12px; color: var(--muted); }
+    .overview { background: var(--green); color: #f7f9f0; padding: 30px; border-radius: 8px; position: relative; }
+    .overview .eyebrow { color: #d3dfc8; margin-bottom: 16px; }
+    .overview h2 { font-size: 24px; letter-spacing: -.7px; margin: 0 0 19px; }
+    .architecture { display: grid; gap: 0; }
+    .arch-node { border: 1px solid #829a82; border-radius: 4px; padding: 13px 17px; display: flex; gap: 16px; align-items: baseline; }
+    .arch-node strong { min-width: 95px; font-size: 15px; }
+    .arch-node span { color: #e0e8d7; font-size: 13px; }
+    .arch-arrow { color: #d3dfc8; padding: 3px 18px; font: 12px/1.5 var(--mono); }
+    .overview p { font-size: 13px; line-height: 1.7; color: #e0e8d7; margin-bottom: 0; }
+    .evidence-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; gap: 25px; margin-bottom: 8px; }
+    .evidence-strip strong { display: block; font-size: 26px; font-weight: 600; line-height: 1.3; letter-spacing: -1px; }
+    .evidence-strip span { color: var(--muted); font-size: 13px; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    .section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; align-items: start; margin-bottom: 29px; }
+    h2 { font-size: 34px; font-weight: 600; line-height: 1.18; letter-spacing: -1.15px; margin: 0 0 14px; }
+    h3 { font-size: 19px; line-height: 1.35; margin: 0 0 12px; letter-spacing: -.3px; }
+    p { margin: 0 0 15px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .section-head p { color: var(--muted); margin-bottom: 0; }
+    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .role { border-top: 3px solid var(--green); padding-top: 19px; }
+    .role p { color: var(--muted); font-size: 15px; }
+    .role code { display: block; font-size: 12px; word-break: break-word; color: var(--green); }
+    code { font-family: var(--mono); font-size: .86em; }
+    p code, li code, td code { background: #e9ebe3; padding: 2px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+    .access-note { border-left: 3px solid #819d6c; margin: 26px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+    .example { border: 1px solid var(--line); background: var(--white); border-radius: 7px; overflow: hidden; }
+    .example-heading { padding: 22px 26px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .example-heading strong { font-size: 17px; }
+    .example-heading span { color: var(--muted); font: 12px var(--mono); }
+    .state-controls { display: flex; gap: 8px; flex-wrap: wrap; padding: 22px 26px 0; }
+    .state-controls button, .platform-controls button { padding: 9px 15px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; font-size: 13px; font-weight: 600; }
+    .state-controls button[aria-pressed="true"], .platform-controls button[aria-pressed="true"] { color: white; background: var(--green); border-color: var(--green); }
+    .example-content { padding: 24px 26px 26px; }
+    .status-line { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .status-tag { background: var(--green-soft); color: var(--green); padding: 4px 10px; border-radius: 4px; font: 12px var(--mono); }
+    .fund-values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 20px 0; }
+    .fund-values dt { font-size: 12px; color: var(--muted); }
+    .fund-values dd { margin: 6px 0 0; font-size: clamp(22px, 2.3vw, 31px); letter-spacing: -1px; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .fund-values div:last-child dd { color: var(--green); }
+    .balance-bar { display: flex; height: 13px; border-radius: 4px; overflow: hidden; background: #edf0e5; }
+    .balance-bar span { min-width: 0; }
+    .allocated-available { background: #99b37b; }
+    .allocated-committed { background: #c68d42; }
+    .allocated-paid { background: var(--green); }
+    .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; margin-top: 10px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .example-footer { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 18px; align-items: start; justify-content: space-between; }
+    .example-footer p { max-width: 710px; font-size: 14px; margin: 0; }
+    .example-footer button { flex-shrink: 0; }
+    .formula { font-family: var(--mono); margin-top: 20px; color: var(--green); font-size: 13px; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .platform-controls { display: flex; gap: 8px; margin-bottom: 20px; }
+    .codebox { margin: 16px 0 18px; border: 1px solid #cdd3c8; border-radius: 5px; background: #eceedf; overflow: hidden; }
+    .codebar { min-height: 36px; display: flex; justify-content: space-between; align-items: center; padding: 6px 13px; border-bottom: 1px solid #d2d8ca; color: var(--muted); font: 11px var(--mono); gap: 12px; }
+    .copy { border: 0; background: transparent; padding: 4px 6px; font: 11px var(--mono); color: var(--green); cursor: pointer; min-width: 58px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 18px; font: 12px/1.8 var(--mono); }
+    pre code { font: inherit; }
+    .callout { background: var(--sand); border-left: 3px solid #ad8350; padding: 15px 19px; font-size: 14px; margin: 20px 0; }
+    .callout p:last-child { margin: 0; }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; font-size: 16px; font-weight: 600; padding: 19px 0; }
+    details > div { padding: 0 0 24px; }
+    details p, details li { color: var(--muted); font-size: 14px; }
+    details summary::marker { color: var(--green); }
+    .client-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 34px; align-items: start; }
+    .role-selector { display: flex; flex-direction: column; gap: 9px; margin: 0 0 20px; }
+    select { background: var(--white); color: var(--ink); padding: 11px 12px; width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+    .prompt { border-left: 3px solid #819d6c; padding: 3px 0 3px 18px; font-size: 17px; font-family: Georgia, serif; line-height: 1.6; margin: 21px 0; }
+    .tool { color: var(--green); font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; color: var(--muted); font: 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .5px; background: #ecefe5; }
+    td, th { padding: 13px 15px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td:first-child { font-weight: 600; }
+    .check { color: var(--green); font-weight: 600; }
+    .check-evidence { font-size: 13px; color: var(--muted); }
+    .proof { display: grid; grid-template-columns: .8fr 1.5fr; gap: 38px; }
+    .proof-number { font-size: 80px; line-height: 1; font-weight: 600; letter-spacing: -5px; color: var(--green); }
+    .proof-caption { font-size: 17px; margin: 13px 0 20px; }
+    .failure-note { font-size: 13px; color: var(--muted); }
+    .links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .document-link { display: block; border-top: 1px solid var(--line); padding-top: 17px; text-decoration: none; }
+    .document-link strong { font-size: 15px; display: block; margin-bottom: 5px; }
+    .document-link span { color: var(--muted); font-size: 13px; }
+    footer { padding: 27px 0 40px; color: var(--muted); font-size: 12px; display: flex; gap: 20px; justify-content: space-between; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 20px; top: 20px; z-index: 10; background: white; padding: 10px; }
+    .print-only { display: none; }
+    @media (max-width: 920px) {
+      .hero { gap: 30px; padding-top: 45px; }
+      .topbar .wrap { flex-wrap: wrap; padding: 14px 0; gap: 10px; }
+      nav { gap: 17px; }
+      .overview { padding: 23px; }
+      .arch-node { display: block; }
+      .arch-node span { display: block; }
+      .client-grid, .proof { grid-template-columns: 1fr; gap: 22px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100% - 36px); }
+      .hero, .section-head, .roles, .steps { grid-template-columns: 1fr; gap: 25px; }
+      .hero { padding: 34px 0; }
+      h1 { letter-spacing: -1.8px; max-width: 450px; }
+      nav { gap: 15px; flex-wrap: wrap; font-size: 12px; }
+      .evidence-strip { grid-template-columns: 1fr 1fr; gap: 20px; }
+      .roles { gap: 22px; }
+      section { padding: 38px 0; }
+      h2 { font-size: 28px; }
+      .fund-values { grid-template-columns: 1fr 1fr; }
+      .example-heading, .example-footer { align-items: start; flex-direction: column; }
+      .example-heading, .example-content { padding: 20px; }
+      .state-controls { padding: 18px 20px 0; }
+      .links-grid { grid-template-columns: 1fr 1fr; }
+      .topbar { position: static; }
+      footer { flex-direction: column; gap: 8px; }
+      button, .button, .copy { min-height: 44px; }
+    }
+    @media print {
+      body { background: white; font-size: 10pt; color: black; }
+      .wrap { width: 100%; }
+      .topbar { position: static; }
+      nav, .actions, .copy, .platform-controls, .state-controls, #retry, #print { display: none; }
+      .hero { padding-top: 20px; gap: 24px; }
+      h1 { font-size: 33pt; }
+      h2 { font-size: 20pt; }
+      section { padding: 22px 0; }
+      .overview { background: #eef2e8; color: black; }
+      .overview .eyebrow, .overview p, .arch-node span { color: #333; }
+      .print-only { display: block; }
+      .example, .codebox, table, .role { break-inside: avoid; }
+      pre { font-size: 8pt; }
+      a { color: black; }
+      footer { padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Community Bridge</a>
+      <nav aria-label="Guide sections">
+        <a href="#workflow">Workflow</a><a href="#run">Run locally</a><a href="#connect">Use with AI</a><a href="#verification">Verification</a><a href="#review">Review the work</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Bonterra engineering assessment · Project guide</p>
+        <h1>Emergency assistance.<br><em>Clear financial control.</em></h1>
+        <p class="intro">A Model Context Protocol (MCP) server that lets nonprofit staff request, approve, and record simulated payments for essential expenses through an AI assistant or a scripted client.</p>
+        <div class="actions"><a class="button primary" href="#run">Run the demo <span aria-hidden="true">&nbsp;↗</span></a><a class="button" href="#workflow">Explore the workflow</a></div>
+        <p class="hero-note">Python 3.13 · SQLite · Local stdio · Synthetic data · Simulated payments</p>
+      </div>
+      <aside class="overview" aria-label="How the system connects">
+        <p class="eyebrow">From conversation to recorded action</p>
+        <h2>One request. Three staff roles.</h2>
+        <div class="architecture">
+          <div class="arch-node"><strong>Staff + client</strong><span>Ask for help in Codex or use the Python demo</span></div>
+          <div class="arch-arrow" aria-hidden="true">↓ &nbsp;Discover tools and call them over MCP / stdio</div>
+          <div class="arch-node"><strong>MCP server</strong><span>Validate identity, role, nonprofit, and business rules</span></div>
+          <div class="arch-arrow" aria-hidden="true">↓ &nbsp;Apply checks and writes in a transaction</div>
+          <div class="arch-node"><strong>SQLite</strong><span>Persist requests, reservations, payments, and history</span></div>
+        </div>
+        <p>MCP lets the client discover tools and call them with structured arguments. The server enforces the financial and access rules on every operation.</p>
+      </aside>
+    </div>
+    <div class="evidence-strip" aria-label="Verified project facts">
+      <div><strong>10</strong><span>Discoverable MCP tools</span></div>
+      <div><strong>2</strong><span>Seeded nonprofits, isolated records</span></div>
+      <div><strong>185</strong><span>Automated tests passed</span></div>
+      <div><strong>3 roles</strong><span>Verified with a live Codex client</span></div>
+    </div>
+
+    <section id="workflow">
+      <div class="section-head"><h2>From a participant’s need<br>to a funded request.</h2><p>Community Bridge replaces spreadsheet updates with explicit state changes and a funding summary staff can retrieve at any time. Rent, utilities, and transportation are the supported request categories.</p></div>
+      <div class="roles">
+        <article class="role"><h3>Case worker submits</h3><p>Choose an existing participant and fund, describe the purpose, and enter an amount in cents. The request starts Pending.</p><code>create_request</code></article>
+        <article class="role"><h3>Program manager decides</h3><p>Approve if the fund can cover the full amount, or reject while the request is Pending. Approval reserves the money.</p><code>approve_request · reject_request</code></article>
+        <article class="role"><h3>Finance records payment</h3><p>Pay the full approved amount once. A retry returns the existing payment and its reference.</p><code>record_payment</code></article>
+      </div>
+      <p class="access-note">All three roles can read records and funding summaries within their own nonprofit. Each server process resolves one trusted fixture identity at startup. A new chat or a different prompt leaves that identity fixed.</p>
+    </section>
+
+    <section id="funding">
+      <div class="section-head"><h2>See exactly when<br>the balance changes.</h2><p>Explore a $300 request against a $10,000 Rent Relief fund. Select a state to see its financial effect. This example runs inside this guide and illustrates the server’s rules.</p></div>
+      <div class="example">
+        <div class="example-heading"><strong>Rent assistance · Participant N-001</strong><span>Illustrative example · $300.00 USD</span></div>
+        <div class="state-controls" role="group" aria-label="Request state examples">
+          <button type="button" data-state="pending" aria-pressed="true">Pending</button>
+          <button type="button" data-state="approved" aria-pressed="false">Approved</button>
+          <button type="button" data-state="paid" aria-pressed="false">Paid</button>
+          <button type="button" data-state="rejected" aria-pressed="false">Rejected</button>
+        </div>
+        <div class="example-content" aria-live="polite">
+          <div class="status-line"><span class="status-tag" id="state-status">pending</span><span class="small muted" id="state-actor">Submitted by the case worker</span></div>
+          <dl class="fund-values">
+            <div><dt>Allocated</dt><dd>$10,000.00</dd></div>
+            <div><dt>Committed</dt><dd id="fund-committed">$0.00</dd></div>
+            <div><dt>Paid</dt><dd id="fund-paid">$0.00</dd></div>
+            <div><dt>Available</dt><dd id="fund-available">$10,000.00</dd></div>
+          </dl>
+          <div class="balance-bar" role="img" aria-label="$10,000 available, zero committed, zero paid" id="balance-bar">
+            <span class="allocated-available" id="bar-available" style="width:100%"></span><span class="allocated-committed" id="bar-committed" style="width:0%"></span><span class="allocated-paid" id="bar-paid" style="width:0%"></span>
+          </div>
+          <div class="legend"><span><i class="dot allocated-available"></i>Available</span><span><i class="dot allocated-committed"></i>Committed</span><span><i class="dot allocated-paid"></i>Paid</span></div>
+          <div class="example-footer"><p id="state-explanation">Submitting a request reserves zero dollars. The fund still has its full $10,000.00 available.</p><button type="button" class="button" id="retry" hidden>Retry this payment</button></div>
+        </div>
+      </div>
+      <p class="formula">available = allocated − committed − paid</p>
+      <p class="small muted">Pending → Approved → Paid, or Pending → Rejected. Rejection leaves funding unchanged. Requests retain their submitted fields throughout the lifecycle.</p>
+      <noscript><p>Selecting states requires JavaScript. After approval the fund has $300 committed and $9,700 available. After payment it has $0 committed, $300 paid, and $9,700 available.</p></noscript>
+    </section>
+
+    <section id="run">
+      <div class="section-head"><h2>Run it from<br>a fresh checkout.</h2><p>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git. Access to the private repository is required. The lockfile pins the dependencies and uv selects Python 3.13.</p></div>
+      <div class="platform-controls" role="group" aria-label="Command platform"><button type="button" data-platform="windows" aria-pressed="true">Windows · PowerShell</button><button type="button" data-platform="posix" aria-pressed="false">macOS / Linux · shell</button></div>
+      <div class="steps">
+        <article><h3>Install and run the MCP demo</h3><p class="small muted">The demo launches a real stdio server under each of the three North identities and checks the full workflow.</p>
+          <div class="codebox"><div class="codebar"><span>Terminal · from your chosen workspace</span><button type="button" class="copy" data-copy="setup">Copy</button></div><pre><code id="setup">git clone https://github.com/Surya4036/community-bridge-mcp.git
+cd community-bridge-mcp
+uv sync --locked
+uv run cb-demo</code></pre></div>
+          <p class="small muted">Expected final line</p><pre>Rent Relief allocated $10,000.00, committed $0.00,
+paid $300.00, available $9,700.00
+Demo passed.</pre>
+          <p class="small muted">The demo recreates <code>data/demo.db</code> on every run. Its scripted MCP client works without a language model.</p>
+        </article>
+        <article><h3>Run the automated checks</h3>
+          <div class="codebox"><div class="codebar"><span>Terminal · project root</span><button type="button" class="copy" data-copy="tests">Copy</button></div><pre><code id="tests">uv run pytest
+$env:CB_CONCURRENCY_ROUNDS = '20'
+uv run pytest tests/test_concurrency.py
+Remove-Item Env:CB_CONCURRENCY_ROUNDS</code></pre></div>
+          <p class="small muted">The full suite covers financial rules, permissions, nonprofit isolation, strict validation, retry behavior, and actual MCP stdio sessions. The repeated concurrency run uses separate spawned processes.</p>
+          <details><summary>Run the safeguard fault checks</summary><div><p>This script temporarily edits source files, checks that a test fails, then restores each file. Run it in a disposable checkout with other test runs stopped.</p><pre>uv run python tests/fault_check.py</pre></div></details>
+        </article>
+      </div>
+    </section>
+
+    <section id="connect">
+      <div class="section-head"><h2>Use it in<br>an AI conversation.</h2><p>The live integration was tested with Codex CLI. A compatible local client launches the server command and exchanges MCP messages through standard input and output. An account signed in to Codex is needed for its model-backed chat.</p></div>
+      <h3>Create a dedicated database for your test</h3>
+      <p class="small muted">Run the following in the project root. Keep this terminal open through the three sessions so the database path and server name stay available.</p>
+      <div class="codebox"><div class="codebar"><span>Terminal · one-time setup for this run</span><button type="button" class="copy" data-copy="client-setup">Copy</button></div><pre><code id="client-setup">$cbRun = Get-Date -Format 'yyyyMMdd-HHmmss'
+$cbServer = "cb-review-$cbRun"
+$env:CB_DB_PATH = Join-Path (Get-Location).Path "data/review-$cbRun.db"
+uv run cb-reset</code></pre></div>
+      <div class="callout">The reset command recreates the database selected by <code>CB_DB_PATH</code>. Use it once before starting your workflow. Preserve the same database when switching roles.</div>
+      <div class="client-grid">
+        <div>
+          <label class="role-selector" for="client-role"><strong>Select the role for your next session</strong><select id="client-role"><option value="caseworker">Case worker · submit</option><option value="manager">Program manager · approve</option><option value="finance">Finance · pay</option></select></label>
+          <div class="codebox"><div class="codebar"><span>Terminal · register, then start Codex</span><button type="button" class="copy" data-copy="client-launch">Copy</button></div><pre><code id="client-launch">codex mcp add $cbServer --env 'CB_STAFF_ID=staff-north-caseworker' --env "CB_DB_PATH=$env:CB_DB_PATH" -- uv --directory "$PWD" run --locked cb-server
+codex</code></pre></div>
+          <p class="small muted">Inside Codex, type <code>/mcp</code> to inspect active servers. Before changing roles, exit to this terminal and remove the previous registration, then select the next role above and run its launch command.</p>
+          <div class="codebox"><div class="codebar"><span>Terminal · between sessions or when finished</span><button type="button" class="copy" data-copy="remove-server">Copy</button></div><pre><code id="remove-server">codex mcp remove $cbServer</code></pre></div>
+        </div>
+        <div aria-live="polite">
+          <h3>Ask in plain English</h3>
+          <blockquote class="prompt" id="client-prompt">Use the Community Bridge MCP tools. Confirm my identity, find Participant N-001 and Rent Relief, then submit a $300 rent request. Use the idempotency key review-rent-1. Return the request ID and funding summary.</blockquote>
+          <p class="tool" id="client-tools">whoami → list_participants → list_funds → create_request → get_funding_summary</p>
+          <p id="client-expected" class="small muted">Expect Pending status and $10,000.00 still available in Rent Relief. Copy the actual request ID into your next session.</p>
+          <p class="small muted">Review the structured tool results as well as the assistant’s reply. A write may require the client’s approval.</p>
+          <p class="small"><a href="https://learn.chatgpt.com/docs/extend/mcp?surface=cli">Codex MCP configuration reference ↗</a></p>
+        </div>
+      </div>
+      <details><summary>Connect another local MCP client</summary><div><p>The repository includes <a href="mcp-config.example.json">a JSON configuration example</a> with six fixture identities. Set an absolute project path and a shared <code>CB_DB_PATH</code> in every entry. Launch with <code>uv --directory /absolute/project/path run --locked cb-server</code>. Choose one role for each test session.</p><p>Trusted fixture identities are configured by the launcher. Tool arguments and request descriptions cannot change the role or nonprofit. Each North identity also has a South counterpart, for example <code>staff-south-manager</code>.</p></div></details>
+      <details><summary>Check that access restrictions are enforced</summary><div><p>After creating a Pending request as the North case worker, ask the client to call <code>approve_request</code> for that ID. If the call reaches the server, its structured result should be <code>FORBIDDEN</code>. The request stays Pending and the fund totals stay unchanged.</p><p>For nonprofit isolation, remove the registration and register it again using <code>CB_STAFF_ID=staff-south-manager</code>, with the same database path. In a fresh session, ask it to call <code>get_request</code> with the North request ID. The expected result is <code>NOT_FOUND</code>. Call <code>whoami</code> to check the active identity each time.</p><p>Inspect the actual tool response. An assistant may decline an unauthorized action before calling the server. The automated permission and isolation tests also exercise these cases directly.</p></div></details>
+      <details><summary>Start the server manually to diagnose startup</summary><div><p>Use the same seeded database and terminal variables from above. This starts a stdio process that waits for MCP messages. A client starts its own server process when configured with the launch command.</p><div class="codebox"><div class="codebar"><span>Terminal · stop with Ctrl+C</span><button type="button" class="copy" data-copy="manual-server">Copy</button></div><pre><code id="manual-server">$env:CB_STAFF_ID = 'staff-north-caseworker'
+uv run --locked cb-server</code></pre></div><p>Missing or unknown staff IDs stop startup. Application logs go to stderr or <code>CB_LOG_FILE</code>. Standard output carries the MCP protocol.</p></div></details>
+    </section>
+
+    <section id="database">
+      <div class="section-head"><h2>Check the result<br>in the database.</h2><p>Open your run’s <code>data/review-*.db</code> file in a SQLite viewer. In VS Code, an installed SQLite viewer can display its tables. Refresh or reopen the view after making new tool calls.</p></div>
+      <div class="steps">
+        <div><h3>What you should find</h3>
+          <div class="table-wrap"><table><thead><tr><th>Table</th><th>Expected after payment</th></tr></thead><tbody>
+            <tr><td><code>requests</code></td><td>One $300 request with <code>status = paid</code></td></tr>
+            <tr><td><code>request_events</code></td><td>Creation, approval, and payment, with each fixture actor</td></tr>
+            <tr><td><code>payments</code></td><td>One row and one simulated reference, including after a retry</td></tr>
+            <tr><td><code>funds</code></td><td>Rent Relief has <code>0</code> committed and <code>30000</code> paid</td></tr>
+          </tbody></table></div><p class="small muted" style="margin-top:16px">Money is integer USD cents. <code>30000</code> is $300.00. Available funding is calculated when read.</p>
+        </div>
+        <div><h3>Read the same values with SQL</h3><div class="codebox"><div class="codebar"><span>SQL · use a read-only connection</span><button type="button" class="copy" data-copy="sql">Copy</button></div><pre><code id="sql">SELECT id, status, amount_cents,
+       created_by, decided_by
+FROM requests;
+
+SELECT request_id, reference, amount_cents
+FROM payments;
+
+SELECT name, allocated_cents, committed_cents,
+       paid_cents,
+       allocated_cents - committed_cents
+         - paid_cents AS available_cents
+FROM funds
+WHERE id = 'fund-north-rent';</code></pre></div></div>
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="section-head"><h2>The complete<br>tool surface.</h2><p>Tools advertise input and output schemas and return structured results. Monetary inputs use cents. IDs refer to existing participants, funds, or requests belonging to the caller’s nonprofit.</p></div>
+      <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Who can call it</th><th>What it does</th></tr></thead><tbody>
+        <tr><td><code>whoami</code></td><td>All roles</td><td>Return the server-resolved caller, role, and nonprofit.</td></tr>
+        <tr><td><code>list_participants</code></td><td>All roles</td><td>Find seeded participants, with optional name filtering and pagination.</td></tr>
+        <tr><td><code>list_funds</code></td><td>All roles</td><td>Retrieve allocation, committed, paid, and available totals per fund.</td></tr>
+        <tr><td><code>create_request</code></td><td>Case worker</td><td>Create a Pending request. Accept an optional idempotency key for safe creation retries.</td></tr>
+        <tr><td><code>approve_request</code></td><td>Program manager</td><td>Reserve the full amount atomically if available funding covers it.</td></tr>
+        <tr><td><code>reject_request</code></td><td>Program manager</td><td>Reject a Pending request with an optional reason.</td></tr>
+        <tr><td><code>record_payment</code></td><td>Finance</td><td>Pay the full approved amount and return a simulated reference.</td></tr>
+        <tr><td><code>get_request</code></td><td>All roles</td><td>Read request details, payment information, and history from one snapshot.</td></tr>
+        <tr><td><code>list_requests</code></td><td>All roles</td><td>List the caller’s requests with optional status and fund filters.</td></tr>
+        <tr><td><code>get_funding_summary</code></td><td>All roles</td><td>Read per-fund values and nonprofit totals.</td></tr>
+      </tbody></table></div>
+      <details><summary>Example creation arguments</summary><div><div class="codebox"><div class="codebar"><span>create_request · JSON arguments</span><button type="button" class="copy" data-copy="create-json">Copy</button></div><pre><code id="create-json">{
+  "participant_id": "part-north-001",
+  "fund_id": "fund-north-rent",
+  "category": "rent",
+  "description": "One month of rent assistance",
+  "amount_cents": 30000,
+  "idempotency_key": "review-rent-1"
+}</code></pre></div><p>After creation, use the returned <code>request_id</code> as the argument for approval and payment. The full field definitions and validation rules are in <a href="docs/SPEC.md">SPEC.md, Appendix A</a>.</p></div></details>
+      <details><summary>Understand errors and retries</summary><div><p><code>VALIDATION_ERROR</code> names invalid fields. <code>FORBIDDEN</code> means the role cannot perform the operation. <code>NOT_FOUND</code> covers missing and foreign-nonprofit records. <code>INVALID_STATE</code> reports a disallowed transition. <code>INSUFFICIENT_FUNDS</code> returns the available and requested amounts. <code>IDEMPOTENCY_CONFLICT</code> means a creation key was reused with different details. <code>INTERNAL_ERROR</code> covers unexpected failures such as unavailable storage.</p><p>Errors have <code>isError: true</code> and structured content. Failed business operations roll back. Repeating approval while Approved, rejection while Rejected, or payment while Paid returns <code>already_applied: true</code>. Repeating approval after payment returns <code>INVALID_STATE</code>.</p><p>For creation retries, reuse the same key and details. Omitting the key creates a new Pending request on each call. Reusing it with changed details returns a conflict.</p></div></details>
+    </section>
+
+    <section id="verification">
+      <div class="section-head"><h2>Verified from business rule<br>to live AI tool call.</h2><p>Results recorded on Windows with Python 3.13.18. Automated checks use fresh synthetic fixtures. The live Codex test used one role per session and a separate persistent database.</p></div>
+      <div class="proof">
+        <div><div class="proof-number">185</div><p class="proof-caption">tests passed in the final full run</p><p class="failure-note">The first full run had two 30-second subprocess startup timeouts and 183 passes. A standalone rerun passed all 185 tests in 84.22 seconds.</p><p class="small"><a href="README.md">Recorded results and requirement mapping ↗</a></p></div>
+        <div class="table-wrap"><table><thead><tr><th>Verification</th><th>Observed outcome</th></tr></thead><tbody>
+          <tr><td>Concurrent writes</td><td><span class="check">60 passed</span><div class="check-evidence">20 rounds each of competing approvals, duplicate approval, and duplicate payment.</div></td></tr>
+          <tr><td>Safeguard faults</td><td><span class="check">6 of 6 caught</span><div class="check-evidence">Temporarily removing a safeguard made at least one test fail.</div></td></tr>
+          <tr><td>Review regressions</td><td><span class="check">11 failed before, 11 passed after</span><div class="check-evidence">Snapshot consistency, validation boundaries, and unavailable storage.</div></td></tr>
+          <tr><td>Real MCP client</td><td><span class="check">Create → approve → pay → retry verified</span><div class="check-evidence">Codex tool traces and a direct read-only SQLite check confirmed one payment and $9,700 available.</div></td></tr>
+        </tbody></table></div>
+      </div>
+      <details><summary>How overspending and duplicate payments are prevented</summary><div><p>Each write opens a SQLite <code>BEGIN IMMEDIATE</code> transaction before reading state and fund totals. Competing writers wait, then recheck the latest balance. A fund constraint also requires committed plus paid to stay within its allocation. Payments have a unique request ID.</p><p>The concurrency test creates three $900 requests against a $2,000 fund. Exactly two approvals succeed, leaving $1,800 committed and $200 available. The third returns <code>INSUFFICIENT_FUNDS</code>. Separate worker processes and an in-transaction test delay force the competing operations to overlap.</p></div></details>
+      <details><summary>Three issues found during review and corrected</summary><div><p><strong>Consistent reads.</strong> An approval committing between the request query and history query could produce conflicting states. Both are now read from one SQLite snapshot.</p><p><strong>Input boundaries.</strong> Offsets larger than SQLite’s signed integer range and descriptions containing a null character now return structured validation errors.</p><p><strong>Unavailable storage.</strong> Connection failures are covered by the structured error handler. Ordinary database connections require an existing file. Reset explicitly enables file creation.</p></div></details>
+    </section>
+
+    <section id="review">
+      <div class="section-head"><h2>Follow the reasoning.<br>Inspect the implementation.</h2><p>The project includes the business specification, decisions, implementation plan, revision log, and requirement-to-code-to-test mapping. These links work when this guide is opened from the repository checkout.</p></div>
+      <div class="links-grid">
+        <a class="document-link" href="docs/SPEC.md"><strong>Specification ↗</strong><span>Requirements, states, schemas, permissions, and acceptance criteria</span></a>
+        <a class="document-link" href="docs/DECISIONS.md"><strong>Decisions ↗</strong><span>Assumptions, tradeoffs, and SDK investigations</span></a>
+        <a class="document-link" href="docs/PLAN.md"><strong>Implementation plan ↗</strong><span>Tasks, dependencies, checks, and AI review approach</span></a>
+        <a class="document-link" href="src/community_bridge/service.py"><strong>Business rules ↗</strong><span>Validation, tenant scoping, transitions, and financial effects</span></a>
+        <a class="document-link" href="tests/test_concurrency.py"><strong>Concurrency tests ↗</strong><span>Competing approvals and payments from separate processes</span></a>
+        <a class="document-link" href="docs/CHANGELOG-SPEC.md"><strong>Specification revisions ↗</strong><span>Significant behavior changes and their reasons</span></a>
+      </div>
+      <details style="margin-top:27px"><summary>How AI assistance was used and checked</summary><div><p><strong>Requirements.</strong> The decision log and specification translate the business case into role permissions, exact-cent accounting, retry behavior, and concrete acceptance criteria. The reviewer can trace those decisions to the implementation and tests through the README.</p><p><strong>Coding.</strong> Codex implemented fixes for AC-39 to AC-41 after the review reproduced them. Eleven regression cases were run against the prior implementation and failed, then passed with the changes. The original implementation also records Kiro assistance.</p><p><strong>Verification.</strong> Three fresh Codex sessions were asked to create, approve, and pay a synthetic request using MCP tools. The recorded calls were checked for the expected role and structured result. A separate SQLite query confirmed the actors, three history events, one payment, and the final fund totals.</p></div></details>
+      <details><summary>Scope, limitations, and the remaining submission detail</summary><div><p>The implemented exercise uses USD, synthetic fixtures, full simulated payments, local SQLite, and stdio. An HTTP deployment would need per-request authentication and authorization. The specification outlines integration with an OAuth provider. Real banking, partial payments, cancellations, refunds, and participant intake are outside the exercise scope.</p><p>Unknown tool arguments are currently ignored by the SDK, and creation retries require an optional idempotency key. SQLite on a network filesystem and load testing remain unverified. Business assumptions include a closed category list and a $1,000,000 request cap.</p><p>The repository imports existing work in documentation, implementation, tests, and submission-documentation commits. <a href="docs/HISTORY.md">HISTORY.md</a> describes that provenance. An honest author estimate of actual active time still needs to be supplied. This expanded usage guide supplements the assessment documents.</p></div></details>
+    </section>
+    <footer><span>Community Bridge · Specification v1.2 · Guide prepared 12 December 2026</span><span><a href="https://github.com/Surya4036/community-bridge-mcp">Private repository ↗</a> &nbsp;·&nbsp; <button type="button" class="copy" id="print">Print / save PDF</button></span></footer>
+    <p id="copy-status" role="status" class="small muted"></p>
+  </main>
+  <script>
+    "use strict";
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const exampleStates = {
+      pending: { committed: 0, paid: 0, actor: "Submitted by the case worker", explanation: "Submitting a request reserves zero dollars. The fund still has its full $10,000.00 available." },
+      approved: { committed: 30000, paid: 0, actor: "Approved by the program manager", explanation: "Approval reserves $300.00. Committed funding becomes $300.00 and available funding becomes $9,700.00." },
+      paid: { committed: 0, paid: 30000, actor: "Payment recorded by finance", explanation: "The reservation moves into paid expenditure. Available funding stays at $9,700.00. Exactly one payment is recorded." },
+      rejected: { committed: 0, paid: 0, actor: "Rejected by the program manager while Pending", explanation: "Rejection ends a Pending request without reserving or paying money. The full $10,000.00 remains available." }
+    };
+    function showExample(state) {
+      const record = exampleStates[state];
+      const available = 1000000 - record.committed - record.paid;
+      document.querySelectorAll("[data-state]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.state === state)));
+      document.getElementById("state-status").textContent = state;
+      document.getElementById("state-actor").textContent = record.actor;
+      document.getElementById("state-explanation").textContent = record.explanation;
+      document.getElementById("fund-committed").textContent = money.format(record.committed / 100);
+      document.getElementById("fund-paid").textContent = money.format(record.paid / 100);
+      document.getElementById("fund-available").textContent = money.format(available / 100);
+      document.getElementById("bar-committed").style.width = record.committed / 10000 + "%";
+      document.getElementById("bar-paid").style.width = record.paid / 10000 + "%";
+      document.getElementById("bar-available").style.width = available / 10000 + "%";
+      document.getElementById("balance-bar").setAttribute("aria-label", money.format(available / 100) + " available, " + money.format(record.committed / 100) + " committed, " + money.format(record.paid / 100) + " paid");
+      const retry = document.getElementById("retry");
+      retry.hidden = state !== "paid";
+      retry.textContent = "Retry this payment";
+    }
+    document.querySelectorAll("[data-state]").forEach(button => button.addEventListener("click", () => showExample(button.dataset.state)));
+    document.getElementById("retry").addEventListener("click", () => {
+      document.getElementById("state-explanation").textContent = "already_applied = true. The server returns the original payment reference. One payment row remains and available funding is still $9,700.00.";
+      document.getElementById("retry").textContent = "Original payment returned";
+    });
+    const roles = {
+      caseworker: {
+        identity: "staff-north-caseworker",
+        prompt: "Use the Community Bridge MCP tools. Confirm my identity, find Participant N-001 and Rent Relief, then submit a $300 rent request. Use the idempotency key review-rent-1. Return the request ID and funding summary.",
+        tools: "whoami → list_participants → list_funds → create_request → get_funding_summary",
+        expected: "Expect Pending status and $10,000.00 still available in Rent Relief. Copy the actual request ID into your next session."
+      },
+      manager: {
+        identity: "staff-north-manager",
+        prompt: "Use the Community Bridge MCP tools. Confirm my identity, retrieve request <request ID from the previous session>, and approve it. Return the status and the Rent Relief committed and available amounts.",
+        tools: "whoami → get_request → approve_request",
+        expected: "Replace the placeholder with the actual request ID. Expect Approved status, $300.00 committed, and $9,700.00 available."
+      },
+      finance: {
+        identity: "staff-north-finance",
+        prompt: "Use the Community Bridge MCP tools. Confirm my identity and record the full simulated payment for <request ID from the previous session>. Repeat the payment call once, then retrieve the funding summary. Return the reference and retry result.",
+        tools: "whoami → record_payment → record_payment → get_funding_summary",
+        expected: "Expect Paid status and the same payment reference on retry, with already_applied true. Rent Relief should show $0.00 committed, $300.00 paid, and $9,700.00 available."
+      }
+    };
+    let platform = "windows";
+    function renderClient() {
+      const role = roles[document.getElementById("client-role").value];
+      const isWindows = platform === "windows";
+      const database = isWindows ? '"CB_DB_PATH=$env:CB_DB_PATH"' : '"CB_DB_PATH=$CB_DB_PATH"';
+      document.getElementById("client-launch").textContent = "codex mcp add $cbServer --env 'CB_STAFF_ID=" + role.identity + "' --env " + database + " -- uv --directory \"$PWD\" run --locked cb-server\ncodex";
+      document.getElementById("client-prompt").textContent = role.prompt;
+      document.getElementById("client-tools").textContent = role.tools;
+      document.getElementById("client-expected").textContent = role.expected;
+    }
+    const platformCommands = {
+      windows: {
+        tests: "uv run pytest\n$env:CB_CONCURRENCY_ROUNDS = '20'\nuv run pytest tests/test_concurrency.py\nRemove-Item Env:CB_CONCURRENCY_ROUNDS",
+        setup: '$cbRun = Get-Date -Format \'yyyyMMdd-HHmmss\'\n$cbServer = "cb-review-$cbRun"\n$env:CB_DB_PATH = Join-Path (Get-Location).Path "data/review-$cbRun.db"\nuv run cb-reset',
+        manual: "$env:CB_STAFF_ID = 'staff-north-caseworker'\nuv run --locked cb-server"
+      },
+      posix: {
+        tests: "uv run pytest\nCB_CONCURRENCY_ROUNDS=20 uv run pytest tests/test_concurrency.py",
+        setup: 'cbRun=$(date +%Y%m%d-%H%M%S)\ncbServer="cb-review-$cbRun"\nexport CB_DB_PATH="$PWD/data/review-$cbRun.db"\nuv run cb-reset',
+        manual: "CB_STAFF_ID=staff-north-caseworker uv run --locked cb-server"
+      }
+    };
+    document.querySelectorAll("[data-platform]").forEach(button => button.addEventListener("click", () => {
+      platform = button.dataset.platform;
+      document.querySelectorAll("[data-platform]").forEach(control => control.setAttribute("aria-pressed", String(control === button)));
+      const commands = platformCommands[platform];
+      document.getElementById("tests").textContent = commands.tests;
+      document.getElementById("client-setup").textContent = commands.setup;
+      document.getElementById("manual-server").textContent = commands.manual;
+      renderClient();
+    }));
+    document.getElementById("client-role").addEventListener("change", renderClient);
+    document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied";
+        document.getElementById("copy-status").textContent = "Copied to clipboard.";
+        setTimeout(() => { button.textContent = "Copy"; }, 1800);
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById(button.dataset.copy));
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.getElementById("copy-status").textContent = "Text selected. Press Ctrl+C or Command+C to copy.";
+      }
+    }));
+    document.getElementById("print").addEventListener("click", () => {
+      document.querySelectorAll("details").forEach(detail => { detail.open = true; });
+      window.print();
+    });
+    renderClient();
+  </script>
+</body>
+</html>
