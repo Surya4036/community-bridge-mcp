@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "cb-north-caseworker": {
+      "command": "uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/community-bridge-mcp", "run", "cb-server"],
+      "env": { "CB_STAFF_ID": "staff-north-caseworker" }
+    },
+    "cb-north-manager": {
+      "command": "uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/community-bridge-mcp", "run", "cb-server"],
+      "env": { "CB_STAFF_ID": "staff-north-manager" }
+    },
+    "cb-north-finance": {
+      "command": "uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/community-bridge-mcp", "run", "cb-server"],
+      "env": { "CB_STAFF_ID": "staff-north-finance" }
+    },
+    "cb-south-caseworker": {
+      "command": "uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/community-bridge-mcp", "run", "cb-server"],
+      "env": { "CB_STAFF_ID": "staff-south-caseworker" }
+    },
+    "cb-south-manager": {
+      "command": "uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/community-bridge-mcp", "run", "cb-server"],
+      "env": { "CB_STAFF_ID": "staff-south-manager" }
+    },
+    "cb-south-finance": {
+      "command": "uv",
+      "args": ["--directory", "/ABSOLUTE/PATH/TO/community-bridge-mcp", "run", "cb-server"],
+      "env": { "CB_STAFF_ID": "staff-south-finance" }
+    }
+  }
+}
